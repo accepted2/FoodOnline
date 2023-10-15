@@ -1,10 +1,10 @@
 @font-face {
   font-family: 'icomoon';
-  src:  url('../fonts/icomoon.eot?wzp9o1');
-  src:  url('../fonts/icomoon.eot?wzp9o1#iefix') format('embedded-opentype'),
-    url('../fonts/icomoon.ttf?wzp9o1') format('truetype'),
-    url('../fonts/icomoon.woff?wzp9o1') format('woff'),
-    url('../fonts/icomoon.svg?wzp9o1#icomoon') format('svg');
+  src:  url('icomoon.eot?wzp9o1');
+  src:  url('icomoon.eot?wzp9o1#iefix') format('embedded-opentype'),
+    url('icomoon.ttf?wzp9o1') format('truetype'),
+    url('icomoon.woff?wzp9o1') format('woff'),
+    url('icomoon.svg?wzp9o1#icomoon') format('svg');
   font-weight: normal;
   font-style: normal;
 }
