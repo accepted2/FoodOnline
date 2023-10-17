@@ -1,16 +1,39 @@
 import django.core.handlers.exception
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse
 from django.shortcuts import render, redirect
 from accounts.forms import UserForm
 from accounts.models import User, UserProfile
-from django.contrib import messages
+from django.contrib import messages, auth
 
+from accounts.utils import detectUser
 from vendor.forms import VendorForm
 
 
 # Create your views here.
+
+#Restrict a vendor from  accessing the customer page
+def chek_role_vendor(user):
+    if user.role==1:
+        return True
+    else:
+        raise PermissionDenied
+
+
+
+#Restrict a customer from  accessing the vendor page
+
+def chek_role_customer(user):
+    if user.role==2:
+        return True
+    else:
+        raise PermissionDenied
 def registerUser(request):
-    if request.method == 'POST':
+    if request.user.is_authenticated:
+        messages.warning(request, 'You are already Logged in')
+        return redirect('dashboard')
+    elif request.method == 'POST':
         form = UserForm(request.POST)
         if form.is_valid():
             # Create the user  using the form
@@ -43,7 +66,10 @@ def registerUser(request):
 
 
 def registerVendor(request):
-    if request.method =='POST':
+    if request.user.is_authenticated:
+        messages.warning(request, 'You are already Logged in')
+        return redirect('dashboard')
+    elif request.method =='POST':
         #store the data
         form = UserForm(request.POST)
         v_form = VendorForm(request.POST,request.FILES)
@@ -77,3 +103,40 @@ def registerVendor(request):
         'v_form': v_form,
     }
     return render(request,'accounts/registerVendor.html',context)
+
+
+def login(request):
+    if request.user.is_authenticated:
+        messages.warning(request,'You are already Logged in')
+        return redirect('dashboard')
+    elif request.method =='POST':
+        email= request.POST['email']
+        password = request.POST['password']
+        user = auth.authenticate(email=email,password=password)#chek if a user authenticated
+        if user is not None:
+            auth.login(request,user)
+            messages.success(request,'You are now logged in!')
+            return redirect('myAccount')
+        else:
+            messages.error(request,'Invalid login credentials')
+            return redirect('login')
+    return render(request,'accounts/login.html')
+
+def logout(request):
+    auth.logout(request)
+    messages.info(request,'You are now logged out!')
+    return redirect('login')
+@login_required(login_url='login')
+def myAccount(request):
+    user = request.user
+    redirectUrl=detectUser(user)
+    return redirect(redirectUrl)
+@login_required(login_url='login')
+@user_passes_test(chek_role_customer)
+def custDashboard(request):
+    return render(request,'accounts/custDashboard.html')
+
+@login_required(login_url='login')
+@user_passes_test(chek_role_vendor)
+def vendorDashboard(request):
+    return render(request,'accounts/vendorDashboard.html')
