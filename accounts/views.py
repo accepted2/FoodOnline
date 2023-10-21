@@ -12,6 +12,7 @@ from django.contrib import messages, auth
 
 from accounts.utils import detectUser, send_verification_email
 from vendor.forms import VendorForm
+from vendor.models import Vendor
 
 
 # Create your views here.
@@ -176,6 +177,7 @@ def custDashboard(request):
 @login_required(login_url='login')
 @user_passes_test(chek_role_vendor)
 def vendorDashboard(request):
+
     return render(request,'accounts/vendorDashboard.html')
 
 
