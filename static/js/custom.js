@@ -1,25 +1,24 @@
 let autocomplete;
 
-function initAutoComplete(){
-autocomplete = new google.maps.places.Autocomplete(
-    document.getElementById('id_address'),
-    {
-        types: ['geocode', 'establishment'],
-        //default in this app is "IN" - add your country code
-        componentRestrictions: {'country': ['ua','ru','us']},
-    })
+function initAutoComplete() {
+    autocomplete = new google.maps.places.Autocomplete(
+        document.getElementById('id_address'),
+        {
+            types: ['geocode', 'establishment'],
+            //default in this app is "IN" - add your country code
+            componentRestrictions: {'country': ['ua', 'ru', 'us']},
+        })
 // function to specify what should happen when the prediction is clicked
-autocomplete.addListener('place_changed', onPlaceChanged);
+    autocomplete.addListener('place_changed', onPlaceChanged);
 }
 
-function onPlaceChanged (){
+function onPlaceChanged() {
     var place = autocomplete.getPlace();
 
     // User did not select the prediction. Reset the input field or alert()
-    if (!place.geometry){
+    if (!place.geometry) {
         document.getElementById('id_address').placeholder = "Start typing...";
-    }
-    else{
+    } else {
         console.log('place name=>', place.name)
     }
     // get the address components and assign them to the fields
@@ -27,14 +26,14 @@ function onPlaceChanged (){
     var geocoder = new google.maps.Geocoder()
     var address = document.getElementById('id_address').value
 
-    geocoder.geocode({'address':address}, function (results,status){
+    geocoder.geocode({'address': address}, function (results, status) {
         // console.log(results)
         //  console.log(status)
-        if(status == google.maps.GeocoderStatus.OK){
+        if (status == google.maps.GeocoderStatus.OK) {
             var latitude = results[0].geometry.location.lat();
             var longitude = results[0].geometry.location.lng();
-            console.log('lat=>',latitude);
-            console.log('lng=>',longitude);
+            console.log('lat=>', latitude);
+            console.log('lng=>', longitude);
             $('#id_latitude').val(latitude);
             $('#id_longitude').val(longitude);
 
@@ -43,27 +42,185 @@ function onPlaceChanged (){
     });
     //loop throw the address components and assign other address data
     console.log(place.address_components);
-    for(var i=0;i<place.address_components.length;i++){
-        for (var j=0; j<place.address_components[i].types.length;j++){
+    for (var i = 0; i < place.address_components.length; i++) {
+        for (var j = 0; j < place.address_components[i].types.length; j++) {
             //get country
-            if(place.address_components[i].types[j]=='country'){
+            if (place.address_components[i].types[j] == 'country') {
                 $('#id_country').val(place.address_components[i].long_name);
             }
             //get state
-            if(place.address_components[i].types[j]=="administrative_area_level_1"){
+            if (place.address_components[i].types[j] == "administrative_area_level_1") {
                 $('#id_state').val(place.address_components[i].long_name);
             }
             //get the city
-             if(place.address_components[i].types[j]=="locality"){
+            if (place.address_components[i].types[j] == "locality") {
                 $('#id_city').val(place.address_components[i].long_name);
             }
-             //get the pin_code
-            if(place.address_components[i].types[j]=="postal_code"){
+            //get the pin_code
+            if (place.address_components[i].types[j] == "postal_code") {
                 $('#id_pin_code').val(place.address_components[i].long_name);
-            }
-            else {
+            } else {
                 $('#id_pin_code').val("");
             }
         }
     }
 }
+
+
+$(document).ready(function () {
+    //add to cart
+    $('.add_to_cart').on('click', function (e) {
+        e.preventDefault();
+
+        food_id = $(this).attr('data-id');
+        url = $(this).attr('data-url');
+
+        $.ajax({
+            type: 'GET',
+            url: url,
+
+            success: function (response) {
+                console.log(response)
+                if (response.status == 'login_required') {
+                    Swal.fire({
+                        icon: 'info',
+                        title: response.message,
+                    }).then(function () {
+                        window.location.href = '/login';
+                    })
+                }
+                if (response.status == 'Failed') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: response.message,
+                    })
+                } else {
+                    $('#cart_counter').html(response.cart_counter['cart_count']);
+                    $('#qty-' + food_id).html(response.qty);
+
+                    //subtotal, tax and grand total
+                    applyCartAmounts(
+                        response.cart_amount['subtotal'],
+                        response.cart_amount['tax'],
+                        response.cart_amount['grand_total'],
+                    )
+                }
+            }
+        })
+    })
+
+
+    //place the cart item quantity on load
+    $('.item_qty').each(function () {
+        var the_id = $(this).attr('id')
+        var qty = $(this).attr('data-qty')
+        $('#' + the_id).html(qty)
+    })
+
+    //decrease cart
+    $('.decrease_cart').on('click', function (e) {
+        e.preventDefault();
+        food_id = $(this).attr('data-id');
+        url = $(this).attr('data-url');
+        cart_id = $(this).attr('id');
+        $.ajax({
+            type: 'GET',
+            url: url,
+            success: function (response) {
+                console.log(response)
+                if (response.status == 'login_required') {
+                    Swal.fire({
+                        icon: 'info',
+                        title: response.message,
+                    }).then(function () {
+                        window.location.href = '/login';
+                    })
+                } else if (response.status == 'Failed') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: response.message,
+                    })
+                } else {
+                    $('#cart_counter').html(response.cart_counter['cart_count']);
+                    $('#qty-' + food_id).html(response.qty);
+
+                     applyCartAmounts(
+                        response.cart_amount['subtotal'],
+                        response.cart_amount['tax'],
+                        response.cart_amount['grand_total'],
+                    )
+
+                    if (window.location.pathname == '/cart/') {
+                        removeCartItem(response.qty, cart_id);
+                        checkEmptyCart();
+
+                    }
+                }
+
+
+            }
+        })
+    })
+    //DELETE CART ITEM
+    $('.delete_cart').on('click', function (e) {
+        e.preventDefault();
+        cart_id = $(this).attr('data-id');
+        url = $(this).attr('data-url');
+
+        $.ajax({
+            type: 'GET',
+            url: url,
+            success: function (response) {
+                console.log(response)
+                if (response.status == 'Failed') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: response.message,
+                    })
+                } else {
+                    $('#cart_counter').html(response.cart_counter['cart_count']);
+                    Swal.fire({
+                        icon: 'success',
+                        title: response.message,
+                    })
+
+                     applyCartAmounts(
+                        response.cart_amount['subtotal'],
+                        response.cart_amount['tax'],
+                        response.cart_amount['grand_total'],
+                    )
+
+                    removeCartItem(0, cart_id)
+                    checkEmptyCart();
+
+                }
+            }
+        })
+    })
+
+    //DELETE THE CART ELEMENT IF THE QTY IS 0
+    function removeCartItem(cartItemQTY, cart_id) {
+        if (cartItemQTY <= 0) {
+            // REMOVE the CART ITEM
+            document.getElementById('cart-item-'+cart_id).remove()
+        }
+
+    }
+
+    // Check if the cart is empty
+    function checkEmptyCart() {
+        var cart_counter = document.getElementById('cart_counter').innerHTML
+        if (cart_counter == 0) {
+            document.getElementById('empty-cart').style.display = 'block';
+        }
+
+    }
+    // apply cart amounts
+    function applyCartAmounts(subtotal,tax,grand_total){
+        if(window.location.pathname=='/cart/') {
+            $('#subtotal').html(subtotal)
+            $('#tax').html(tax)
+            $('#total').html(grand_total)
+        }
+    }
+});

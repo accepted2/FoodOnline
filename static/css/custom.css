@@ -18,3 +18,8 @@
     font-size: 12px;
     cursor: pointer;
 }
+.btn-lg {
+    padding: 8px 30px; /* Изменение отступов внутри кнопки */
+    font-size: 15px; /* Изменение размера шрифта */
+    border-radius: 10px; /* Изменение радиуса закругления углов */
+}
