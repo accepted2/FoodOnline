@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'vendor',
     'menu',
     'marketplace',
+    'django.contrib.gis',
 ]
 
 MIDDLEWARE = [
@@ -84,7 +85,8 @@ WSGI_APPLICATION = 'foodOnline_main.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.postgresql',
+       # 'ENGINE': 'django.db.backends.postgresql',
+        'ENGINE': 'django.contrib.gis.db.backends.postgis',
         'NAME': config('DB_NAME'),
         'USER': config('DB_USER'),
         'PASSWORD': config('Db_PASSWORD'),
@@ -154,5 +156,23 @@ EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD')
 EMAIL_USE_TLS = True
 DEFAULT_FROM_EMAIL = 'FoodOnline MarketPlace<django.foodonline1234@gmail.com>'
 
-GOOGLE_API_KEY = 'AIzaSyBf9Ex-OKEqzFwCDjTelLzojQVlOBxnP_0'
+GOOGLE_API_KEY = 'AIzaSyBmXrtwvmwSWTDspoasuQiJUZsLg_MXdQg'
+
+os.environ['PATH'] = os.path.join(BASE_DIR, 'C:\\Users\\Я\\PycharmProjects\\djangoProject\\venv\\Lib\\site-packages\\osgeo') + ';' + os.environ['PATH']
+os.environ['PROJ_LIB'] = os.path.join(BASE_DIR, 'C:\\Users\\Я\\PycharmProjects\\djangoProject\\venv\Lib\\site-packages\\osgeo\\data\\proj')
+
+GDAL_LIBRARY_PATH = os.path.join(BASE_DIR,'C:\\Users\\Я\\PycharmProjects\\djangoProject\\venv\\Lib\\site-packages\\osgeo\\gdal304.dll')
+#C:\\Users\\Я\\PycharmProjects\\djangoProject\\venv\\Lib\\site-packages\\osgeo\\gdal304.dll
+#GEOS_LIBRARY_PATH = 'C:/Users/Я/PycharmProjects/djangoProject/venv/Lib/site-packages/osgeo/geos_c.dll'
+
+
+# Получаем текущее значение PATH
+# current_path = os.environ.get('PATH', '')
+#
+# # Путь к каталогу с библиотеками GDAL
+# gdal_path = 'C:\\Users\\Я\\PycharmProjects\\djangoProject\\venv\\Lib\\site-packages\\osgeo\\data\\gdal'
+#
+# # Объединяем пути с существующим значением PATH, разделяя их точкой с запятой
+# os.environ['PATH'] = gdal_path + ';' + current_path
+
 

@@ -23,3 +23,6 @@
     font-size: 15px; /* Изменение размера шрифта */
     border-radius: 10px; /* Изменение радиуса закругления углов */
 }
+.main-search.fancy .field-holder input[type="text"]{
+    color: black !important;
+}

@@ -28,4 +28,7 @@ urlpatterns = [
 
      # cart
      path('cart/', MarketplaceViews.cart, name='cart'),
+    # Search PATH
+    path('search/',MarketplaceViews.search,name='search')
+
 ] + static(settings.MEDIA_URL, document_root = settings.MEDIA_ROOT)
