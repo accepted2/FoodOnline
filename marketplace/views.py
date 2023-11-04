@@ -140,12 +140,12 @@ def search(request):
             user_profile__location__distance_lte=(pnt, D(km=radius))
             ).annotate(distance=Distance('user_profile__location', pnt)).order_by('distance')
 
-
             for v in vendors:
-                if v.distance.km <1:
-                    v.kms = round(v.distance.km,2)
+                if v.distance.km < 1:
+                    v.kms = round(v.distance.km, 1)  # Set 'kms' for each vendor
+
                 else:
-                    v.kms = round(v.distance.km)
+                    v.kms = round(v.distance.km, 1)  # Set 'kms' for each vendor
         vendor_count = vendors.count
         context = {
             'vendors': vendors,
