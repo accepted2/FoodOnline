@@ -60,8 +60,8 @@
                                                 <div class="text-center p-5"><h3>Cart IS Empty</h3></div>
                                                     {% endif %}
                                         </ul>
-
                                     </div>
+
                                     {% for item in cart_items %}
                                     <span id="qty-{{item.fooditem.id}}" class="item_qty d-none"
                                           data-qty="{{item.quantity}}">{{item.quantity}}</span>
@@ -110,6 +110,7 @@
 														<span id="total">{{grand_total}}</span>
 														</span>
                                             </li>
+                                            <a href="{% url 'checkout' %}" class="btn btn-danger w-100 p-2 mt-2">PROCEED TO CHEKOUT</a>
                                         </ul>
                                     </div>
 
