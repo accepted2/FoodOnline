@@ -1,3 +1,5 @@
+import datetime
+
 import django.core.handlers.exception
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.tokens import default_token_generator
@@ -188,8 +190,31 @@ def custDashboard(request):
 @login_required(login_url='login')
 @user_passes_test(chek_role_vendor)
 def vendorDashboard(request):
+    vendor = Vendor.objects.get(user=request.user)
+    orders = Order.objects.filter(vendors__in=[vendor.id], is_ordered=True).order_by('created_at')
+    recent_orders = orders[:10]
 
-    return render(request,'accounts/vendorDashboard.html')
+    #current month's revenue
+    current_month = datetime.datetime.now().month
+    current_month_orders = orders.filter(vendors__in=[vendor.id],created_at__month=current_month)
+    current_month_revenue = 0
+    for i in current_month_orders:
+        current_month_revenue +=i.get_total_by_vendor()['grand_total']
+    print(current_month_revenue)
+
+
+    # TOTAL REVENUE
+    total_revenue = 0
+    for i in orders:
+        total_revenue += i.get_total_by_vendor()['grand_total']
+    context = {
+        'orders': orders,
+        'orders_count': orders.count(),
+        'recent_orders':recent_orders,
+        'total_revenue':total_revenue,
+        'current_month_revenue': current_month_revenue,
+    }
+    return render(request,'accounts/vendorDashboard.html',context)
 
 
 def forgot_password(request):
