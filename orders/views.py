@@ -1,4 +1,5 @@
 import simplejson  as json
+from django.contrib.sites.shortcuts import get_current_site
 from django.http import HttpResponse,JsonResponse
 
 from django.shortcuts import render, redirect
@@ -8,7 +9,7 @@ from marketplace.context_processors import get_cart_amounts
 from menu.models import FoodItem
 from orders.forms import OrderForm
 from orders.models import Order, Payment, OrderedFood
-from orders.utils import generate_order_number
+from orders.utils import generate_order_number,order_total_by_vendor
 from accounts.utils import send_notification
 from django.contrib.auth.decorators import login_required
 # Create your views here.
@@ -90,9 +91,6 @@ def place_order(request):
         else:
             print(form.errors)
 
-
-
-
     return render(request,'orders/place_order.html')
 @login_required(login_url='login')
 def payments(request):
@@ -136,10 +134,20 @@ def payments(request):
         # SEND ORDER CONFIRMATION EMAIL TO THE CUSTOMER
         mail_subject = 'Thank you for ordering with us'
         mail_template = 'orders/order_confirmation_email.html'
+        ordered_food = OrderedFood.objects.filter(order=order)
+        customer_subtotal = 0
+        for item in ordered_food:
+            customer_subtotal += (item.price *item.quantity)
+        tax_data = json.loads(order.tax_data)
+
         context = {
             'user': request.user,
             'order': order,
-            'to_email': order.email
+            'to_email': order.email,
+            'ordered_food':ordered_food,
+            'domain': get_current_site(request),
+            'customer_subtotal':customer_subtotal,
+            'tax_data':tax_data,
         }
         send_notification(mail_subject=mail_subject,mail_template=mail_template,context=context)
 
@@ -150,12 +158,20 @@ def payments(request):
         for i in cart_items:
             if i.fooditem.vendor.user.email not in to_emails:
                 to_emails.append(i.fooditem.vendor.user.email)
-        print(to_emails)
-        context = {
-            'order': "order",
-            'to_email': to_emails,
-        }
-        send_notification(mail_subject=mail_subject, mail_template=mail_template, context=context)
+
+                ordered_food_to_vendor = OrderedFood.objects.filter(order=order,fooditem__vendor=i.fooditem.vendor)
+
+            context = {
+                'order': order,
+                'to_email': i.fooditem.vendor.user.email,
+                'ordered_food_to_vendor':ordered_food_to_vendor,
+                'vendor_subtotal': order_total_by_vendor(order,i.fooditem.vendor.id)['subtotal'],
+                'tax_data': order_total_by_vendor(order,i.fooditem.vendor.id)['tax_dict'],
+                'vendor_grand_total': order_total_by_vendor(order, i.fooditem.vendor.id)['subtotal'],
+
+            }
+
+            send_notification(mail_subject=mail_subject, mail_template=mail_template, context=context)
 
         # CLEAR THE CART IF THE PAYMENT IS SUCCESS
         # cart_items.delete()

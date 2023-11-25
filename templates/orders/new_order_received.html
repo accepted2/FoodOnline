@@ -1,6 +1,118 @@
-{% autoescape off %}
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional //EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:v="urn:schemas-microsoft-com:vml">
 
-You have received a new order.
-Your order number: {{ order.order_number }}
-Transaction ID: {{ order.payment.transaction_id }}
-{% endautoescape %}
+<head>
+    <link href="https://fonts.googleapis.com/css?family=Lato|Lato:i,b,bi" hs-webfonts="true" rel="stylesheet"
+          type="text/css">
+    <meta content="Email template" property="og:title">
+    <meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
+    <meta content="IE=edge" http-equiv="X-UA-Compatible">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <style type="text/css">
+        #email {
+            margin: auto;
+            width: 600px;
+            background-color: white;
+        }
+
+        .activate-btn {
+            font: inherit;
+            background-color: #C33332;
+            border: none;
+            padding: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 900;
+            border-radius: 5px;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body bgcolor="#F5F8FA"
+      style="width: 100%; margin: auto 0; padding:0; font-family:Lato, sans-serif; font-size:16px; color:#33475B; word-break:break-word">
+
+<div id="email">
+    <table role="presentation" width="100%">
+        <tr>
+            <td align="center" style="color: white;">
+                <img align="middle" alt="Logo" src="https://rathank.com/foodonline/logo/logo.png" width="400px">
+            </td>
+    </table>
+
+    <table bgcolor="#EAF0F6" border="0" cellpadding="0" cellspacing="10px" role="presentation" style="padding: 30px 30px 60px 60px;"
+           width="100%">
+        <tr>
+            <td>
+                <h2 style="text-align: center;">Thank you for your order</h2>
+                <p>Review your order information below.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>Order date: {{order.created_at}}</td>
+        </tr>
+        <tr>
+            <td>Order number: {{order.order_number}}</td>
+        </tr>
+        <tr>
+            <td>Payment method: {{order.payment_method}}</td>
+        </tr>
+        <tr>
+            <td>Transaction ID: {{order.payment}}</td>
+        </tr>
+    </table>
+    <!--      Ordered Food TABLE-->
+    <table bgcolor="#EAF0F6" border="0" cellpadding="0" cellspacing="10px" role="presentation" style="padding: 30px 30px 60px 60px;"
+           width="100%">
+        <tbody>
+        <tr>
+            <th>Image</th>
+            <th>Food Item</th>
+            <th>QTY</th>
+            <th>Price</th>
+        </tr>
+        {% for food in ordered_food_to_vendor %}
+        <tr>
+            <td><img alt="Food Image" src="http://{{domain}}{{ food.fooditem.image.url }}" width="60"></td>
+            <td><p style="margin:0;">{{food.fooditem}}</p>
+                <small><a href="http://{{ domain }}{% url 'vendor_detail' food.fooditem.vendor.vendor_slug %}"
+                          style="color: grey">{{ food.fooditem.vendor.vendor_name }}</a></small>
+            </td>
+            <td>{{ food.quantity}}</td>
+            <td>${{ food.price}}</td>
+
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+     <!--    Order Amount-->
+    <table bgcolor="#EAF0F6" border="0" cellpadding="0" cellspacing="10px" role="presentation" style="padding: 30px 30px 60px 60px;"
+           width="100%">
+        <tbody>
+        <tr>Subtotal:{{vendor_subtotal}}</tr>
+        {% for key,value in tax_data.items %}
+        {% for i,j in value.items %}
+        <tr>
+            <td>{{key}} <small>({{ i }}%)</small> : <span>$</span><span>{{ j }}</span></td>
+        </tr>
+        {% endfor %}
+        {% endfor %}
+        <tr>Grand total: ${{ vendor_grand_total }}</tr>
+
+        </tbody>
+
+    </table>
+
+    <table bgcolor="#C33332" role="presentation" width="100%">
+        <tr>
+            <td align="center" style="padding: 15px 15px; color: #fff;">
+                <p>© {% now "Y" %} FoodOnline Marketplace, All Rights Reserved.</p>
+                <a href="http://{{ domain }}" style="color:#fff;">Visit Website</a>
+            </td>
+        </tr>
+    </table>
+</div>
+</body>
+</html>

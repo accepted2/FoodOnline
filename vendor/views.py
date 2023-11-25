@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.sites.shortcuts import get_current_site
 from django.db import IntegrityError
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render, get_object_or_404, redirect
@@ -25,6 +26,10 @@ def get_vendor(request):
 def vprofile(request):
     profile = get_object_or_404(UserProfile,user=request.user)
     vendor = get_object_or_404(Vendor, user=request.user)
+    current_site = get_current_site(request)
+    context = {
+        'domain':current_site,
+    }
 
     if request.method =='POST':
         profile_form = UserProfileForm(request.POST,request.FILES,instance=profile)
@@ -33,7 +38,7 @@ def vprofile(request):
             profile_form.save()
             vendor_form.save()
             messages.success(request,'Settings updated!')
-            return redirect('vprofile')
+            return redirect('vprofile',context)
         else:
             print(profile_form.errors)
             print(profile_form.errors)
@@ -46,7 +51,8 @@ def vprofile(request):
         'profile_form': profile_form,
         'vendor_form': vendor_form,
         'profile':profile,
-        'vendor':vendor
+        'vendor':vendor,
+
     }
     return render(request,'vendor/vprofile.html',context)
 

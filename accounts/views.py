@@ -3,6 +3,7 @@ import datetime
 import django.core.handlers.exception
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.tokens import default_token_generator
+from django.contrib.sites.shortcuts import get_current_site
 from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse
 from django.shortcuts import render, redirect
@@ -152,7 +153,8 @@ def activate(request,uidb64,token):
 def login(request):
     if request.user.is_authenticated:
         messages.warning(request,'You are already Logged in')
-        return redirect('dashboard')
+        return redirect('custDashboard')
+
     elif request.method =='POST':
         email= request.POST['email']
         password = request.POST['password']
@@ -164,6 +166,7 @@ def login(request):
         else:
             messages.error(request,'Invalid login credentials')
             return redirect('login')
+
     return render(request,'accounts/login.html')
 
 def logout(request):
@@ -273,3 +276,5 @@ def reset_password(request):
             messages.error(request,'Passwords do not match')
             return redirect('reset_password')
     return render(request,'accounts/reset_password.html')
+
+
