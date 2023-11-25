@@ -113,20 +113,34 @@
   </table>
 
   <table bgcolor="#EAF0F6" width="100%" role="presentation" border="0" cellpadding="0" cellspacing="10px" style="padding: 30px 30px 60px 60px;">
-    <tr>
-      <td>
-        <h2 style="text-align: center;">Activate Your Account</h2>
-        <p style="text-align: center;">Please verify your email address to activate your account.</p>
 
-      </td>
-    </tr>
+        <p style="text-align: center">Hi {{ user.first_name }}</p>
+            {% if is_approved %}
+            <p>Congratulation! Your restaurant has been approved by our admin team. --foodOnline</p>
+
+      <div style="text-align: center; margin-top: 20px;">
+          <a href="http://{{ domain }}{% url 'vendor' %}" class="activate-btn" style="color: #fff; margin-top: 20px;">Go to Yor Dashboard</a>
+        </div>
+      <br>
+            {% else %}
+
+      <p>We are sorry you are not eligible for publishing food menu on our marketplace. For more details, please contact supports @foodOnline.com. --foodOnline </p>
+      <div style="text-align: center; margin-top: 20px;">
+          <a href="http://{{ domain }}{% url 'vprofile' %}" class="activate-btn" style="color: #fff;">Go to Login</a>
+        </div>
+            {% endif %}
+            <br>
+      <br>
+
+
   </table>
+
 
   <table role="presentation" bgcolor="#C33332" width="100%">
       <tr>
         <td align="center" style="padding: 15px 15px; color: #fff;">
           <p>© {% now "Y" %} FoodOnline Marketplace, All Rights Reserved.</p>
-          <a href="http://127.0.0.1:8000/" style="color:#fff;">Visit Website</a>
+          <a href="http://{{ domain }}" style="color:#fff;">Visit Website</a>
         </td>
       </tr>
   </table>
