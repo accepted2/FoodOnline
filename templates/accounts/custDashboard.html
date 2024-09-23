@@ -27,7 +27,9 @@
                                             Total Orders
                                         </div>
                                         <div class="card-body text-center">
-                                            <a href="#"><h5 class="card-title">{{orders_count}}</h5></a>
+                                            <a href="#">
+                                                <h5 class="card-title">{{orders_count}}</h5>
+                                            </a>
                                         </div>
                                     </div>
                                 </div>
@@ -37,8 +39,10 @@
                                             Logged in as: <b>{{ user.email }}</b>
                                         </div>
                                         <div class="card-body text-center">
-                                            <a href="{% url 'cprofile' %}"><h5 class="card-title"></b><i
-                                                    class="fa fa-edit"></i>Edit Profile</h5></a>
+                                            <a href="{% url 'cprofile' %}">
+                                                <h5 class="card-title"></b><i
+                                                        class="fa fa-edit"></i>Edit Profile</h5>
+                                            </a>
                                         </div>
                                     </div>
                                 </div>
@@ -52,26 +56,31 @@
                                         <div class="responsive-table">
                                             <table class="table table-hover" id="myOrdersTable">
                                                 <thead>
-                                                <tr>
-                                                    <th scope="col">Order #</th>
-                                                    <th scope="col">Name</th>
-                                                    <th scope="col">Total</th>
-                                                    <th scope="col">Status</th>
-                                                    <th scope="col">Date</th>
-                                                    <th scope="col">Action</th>
-                                                </tr>
+                                                    <tr>
+                                                        <th scope="col">Order #</th>
+                                                        <th scope="col">Name</th>
+                                                        <th scope="col">Total</th>
+                                                        <th scope="col">Status</th>
+                                                        <th scope="col">Date</th>
+                                                        <th scope="col">Action</th>
+                                                    </tr>
                                                 </thead>
                                                 <tbody>
-                                                {% for order in recent_orders %}
-                                                <tr>
-                                                    <td><b><a href="{% url 'order_detail' order.order_number %}" class="text-dark"> {{ order.order_number}}</a></b></td>
-                                                    <td>{{order.name}}</td>
-                                                    <td>${{order.total}}</td>
-                                                    <td>{{order.status}}</td>
-                                                    <td>{{order.created_at}}</td>
-                                                    <td><a href="{% url 'order_detail' order.order_number %}" class="btn btn-danger">Details</a> </td>
-                                                </tr>
-                                                {% endfor %}
+                                                    {% for order in recent_orders %}
+                                                    <tr>
+                                                        <td><b><a href="{% url 'order_detail' order.order_number %}"
+                                                                    class="text-dark"> {{
+                                                                    order.order_number}}</a></b>
+                                                        </td>
+                                                        <td>{{order.name}}</td>
+                                                        <td>${{order.total}}</td>
+                                                        <td>{{order.status}}</td>
+                                                        <td>{{order.created_at}}</td>
+                                                        <td><a href="{% url 'order_detail' order.order_number %}"
+                                                                class="btn btn-danger">Details</a>
+                                                        </td>
+                                                    </tr>
+                                                    {% endfor %}
                                                 </tbody>
                                             </table>
 

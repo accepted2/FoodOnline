@@ -9,9 +9,11 @@ https://docs.djangoproject.com/en/4.2/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/4.2/ref/settings/
 """
+
 import os
 from pathlib import Path
 from decouple import config
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -20,10 +22,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = config('SECRET_KEY')
+SECRET_KEY = config("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = config('DEBUG',cast=bool)
+DEBUG = config("DEBUG", cast=bool)
 
 ALLOWED_HOSTS = []
 
@@ -31,91 +33,100 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
-    'accounts',
-    'vendor',
-    'menu',
-    'marketplace',
-    'django.contrib.gis',
-    'customers',
-    'orders',
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "accounts",
+    "vendor",
+    "menu",
+    "marketplace",
+    "django.contrib.gis",
+    "customers",
+    "orders",
 ]
 
 MIDDLEWARE = [
-    'django.middleware.security.SecurityMiddleware',
-    'django.contrib.sessions.middleware.SessionMiddleware',
-    'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'orders.request_object.RequestObjectMiddleware', # custom middleware created to access the request object in order models.py
-    'vendor.request_object.RequestObjectMiddleware', # custom middleware created to access the request object in vendor models.py
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "orders.request_object.RequestObjectMiddleware",  # custom middleware created to access the request object in order models.py
+    "vendor.request_object.RequestObjectMiddleware",  # custom middleware created to access the request object in vendor models.py
 ]
 
-ROOT_URLCONF = 'foodOnline_main.urls'
+ROOT_URLCONF = "foodOnline_main.urls"
 
 TEMPLATES = [
     {
-        'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': ['templates',],
-        'APP_DIRS': True,
-        'OPTIONS': {
-            'context_processors': [
-                'django.template.context_processors.debug',
-                'django.template.context_processors.request',
-                'django.contrib.auth.context_processors.auth',
-                'django.contrib.messages.context_processors.messages',
-                'accounts.context_processors.get_vendor',
-                'accounts.context_processors.get_google_api',
-                'marketplace.context_processors.get_cart_counter',
-                'marketplace.context_processors.get_cart_amounts',
-                'accounts.context_processors.get_user_profile',
-                'accounts.context_processors.get_paypal_client_id',
-
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [
+            "templates",
+        ],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.debug",
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+                "accounts.context_processors.get_vendor",
+                "accounts.context_processors.get_google_api",
+                "marketplace.context_processors.get_cart_counter",
+                "marketplace.context_processors.get_cart_amounts",
+                "accounts.context_processors.get_user_profile",
+                "accounts.context_processors.get_paypal_client_id",
             ],
         },
     },
 ]
 
-WSGI_APPLICATION = 'foodOnline_main.wsgi.application'
+WSGI_APPLICATION = "foodOnline_main.wsgi.application"
 
 
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-       # 'ENGINE': 'django.db.backends.postgresql',
-        'ENGINE': 'django.contrib.gis.db.backends.postgis',
-        'NAME': config('DB_NAME'),
-        'USER': config('DB_USER'),
-        'PASSWORD': config('Db_PASSWORD'),
-        'HOST': config('DB_HOST'),
+    "default": {
+        "ENGINE": "django.contrib.gis.db.backends.postgis",
+        "NAME": config("DB_NAME"),
+        "USER": config("DB_USER"),
+        "PASSWORD": config("DB_PASSWORD"),
+        "HOST": config("DB_HOST"),
+        "PORT": config("DB_PORT", default="5432"),
     }
 }
-AUTH_USER_MODEL = 'accounts.User'
+
+# DATABASES = {
+#     "default": {
+#         "ENGINE": "django.db.backends.sqlite3",
+#         "NAME": BASE_DIR / "db.sqlite3",  # или укажите другой путь к файлу базы данных
+#     }
+# }
+
+AUTH_USER_MODEL = "accounts.User"
 
 # Password validation
 # https://docs.djangoproject.com/en/4.2/ref/settings/#auth-password-validators
 
 AUTH_PASSWORD_VALIDATORS = [
     {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
+        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
+        "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
     },
 ]
 
@@ -123,9 +134,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/4.2/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = "en-us"
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = "UTC"
 
 USE_I18N = True
 
@@ -137,45 +148,59 @@ USE_TZ = True
 
 # STATIC_URL = 'static/'
 # STATICFILES_DIRS = [ BASE_DIR / 'static',]
-STATIC_URL = '/static/'
-STATICFILES_DIRS = [BASE_DIR / 'static',]
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+STATIC_URL = "/static/"
+STATICFILES_DIRS = [
+    BASE_DIR / "static",
+]
+STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
 
 
 # STATIC_ROOT = BASE_DIR /'static'
 # STATICFILES_DIRS = [ 'foodOnline_main/static']
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
-#MEDIA FILES CONFIGUrATION
-MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR /'media'
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+# MEDIA FILES CONFIGUrATION
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 from django.contrib.messages import constants as messages
 
 MESSAGE_TAGS = {
     messages.ERROR: "danger",
-
 }
-#email configuration
-EMAIL_HOST = config('EMAIL_HOST')
-EMAIL_PORT = config('EMAIL_PORT',cast=int)
-EMAIL_HOST_USER = config('EMAIL_HOST_USER')
-EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD')
+# email configuration
+EMAIL_HOST = config("EMAIL_HOST")
+EMAIL_PORT = config("EMAIL_PORT", cast=int)
+EMAIL_HOST_USER = config("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD")
 EMAIL_USE_TLS = True
-DEFAULT_FROM_EMAIL = 'FoodOnline MarketPlace<django.foodonline1234@gmail.com>'
+DEFAULT_FROM_EMAIL = "FoodOnline MarketPlace<django.foodonline1234@gmail.com>"
 
-GOOGLE_API_KEY = config('GOOGLE_API_KEY')
+GOOGLE_API_KEY = config("GOOGLE_API_KEY")
 
-os.environ['PATH'] = os.path.join(BASE_DIR, 'C:\\Users\\Я\\PycharmProjects\\djangoProject\\venv\\Lib\\site-packages\\osgeo') + ';' + os.environ['PATH']
-os.environ['PROJ_LIB'] = os.path.join(BASE_DIR, 'C:\\Users\\Я\\PycharmProjects\\djangoProject\\venv\Lib\\site-packages\\osgeo\\data\\proj')
+os.environ["PATH"] = (
+    os.path.join(
+        BASE_DIR,
+        "C:\\Users\\salek\\Foodonline\\FoodOnline\\env\\Lib\\site-packages\\osgeo",
+    )
+    + ";"
+    + os.environ["PATH"]
+)
+os.environ["PROJ_LIB"] = os.path.join(
+    BASE_DIR,
+    "C:\\Users\\Я\\PycharmProjects\\djangoProject\\venv\\Lib\\site-packages\\osgeo\\data\\proj",
+)
 
-GDAL_LIBRARY_PATH = os.path.join(BASE_DIR,'C:\\Users\\Я\\PycharmProjects\\djangoProject\\venv\\Lib\\site-packages\\osgeo\\gdal304.dll')
-PAYPAL_CLIENT_ID = config('PAYPAL_CLIENT_ID')
-SECURE_CROSS_ORIGIN_OPENER_POLICY = 'same-origin-allow-popups'
+GDAL_LIBRARY_PATH = os.path.join(
+    BASE_DIR,
+    "C:\\Users\\salek\\Foodonline\\FoodOnline\\env\\Lib\\site-packages\\osgeo\\gdal.dll",
+)
+PAYPAL_CLIENT_ID = config("PAYPAL_CLIENT_ID")
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin-allow-popups"
 
-#C:\\Users\\Я\\PycharmProjects\\djangoProject\\venv\\Lib\\site-packages\\osgeo\\gdal304.dll
-#GEOS_LIBRARY_PATH = 'C:/Users/Я/PycharmProjects/djangoProject/venv/Lib/site-packages/osgeo/geos_c.dll'
+# C:\\Users\\Я\\PycharmProjects\\djangoProject\\venv\\Lib\\site-packages\\osgeo\\gdal304.dll
+# GEOS_LIBRARY_PATH = 'C:/Users/Я/PycharmProjects/djangoProject/venv/Lib/site-packages/osgeo/geos_c.dll'
 
 
 # Получаем текущее значение PATH
@@ -186,5 +211,3 @@ SECURE_CROSS_ORIGIN_OPENER_POLICY = 'same-origin-allow-popups'
 #
 # # Объединяем пути с существующим значением PATH, разделяя их точкой с запятой
 # os.environ['PATH'] = gdal_path + ';' + current_path
-
-
