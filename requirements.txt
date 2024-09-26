@@ -13,7 +13,7 @@ Pillow==10.1.0
 psycopg2-binary
 python-dateutil==2.8.2
 python-decouple==3.8
-pywin32==306
+
 PyYAML==6.0.1
 requests==2.31.0
 semantic-version==2.8.5
