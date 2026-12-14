@@ -1,119 +1,4 @@
-{% extends 'base.html' %}
-
-{% block content %}
-
-<!-- Main Section Start -->
-<div class="main-section pt-5">
-
-
-    <button class="btn btn-outline-secondary btn-lg mb-3" onclick="history.back()"><i class="fa fa-angle-left"
-                                                                                      aria-hidden="true"></i>Back
-    </button>
-    <div class="page-section">
-        <div class="container">
-            <div class="row">
-
-                <div class="col-lg-8 col-md-8 col-sm-8 col-xs-12">
-                    <div class="tabs-holder horizontal">
-                        <ul class="stickynav-tabs nav nav-tabs">
-                            <li class="active"><a data-toggle="tab" href="#home"><i
-                                    class="fa fa-shopping-cart text-danger " style="margin-bottom: 4px;"></i>Review Your
-                                Billing Address</a>
-                            </li>
-
-                        </ul>
-                        <div class="tab-content">
-                            <div id="home" class="tab-pane in active">
-                                <div class="menu-itam-holder">
-
-                                    <div id="menu-item-list-6272" class="menu-itam-list">
-                                        <div class="billing-address">
-                                            <div><b>{{ order.name }}</b></div>
-                                            <div>{{order.address}}</div>
-                                            <div>{{order.city}} - {{ order.pin_code }}</div>
-                                            <div>{{order.state}}, {{order.country }}</div>
-                                            <div><b>Phone: </b>{{order.phone}}</div>
-                                            <div><b>Email: </b>{{order.email}}</div>
-                                            <div><b>Payment: </b>{{order.payment_method}}</div>
-                                            <br>
-                                            <div><a href="{% url 'checkout' %}" class="btn btn-outline-danger">Edit</a>
-                                            </div>
-                                            <br>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-
-                <!--                            Your order section-->
-
-                <div class="col-lg-4 col-md-4 col-sm-4 col-xs-12">
-                    <div class="tabs-holder horizontal">
-                        <ul class="stickynav-tabs nav nav-tabs">
-                            <li class="active"><a data-toggle="tab" href="#home"><i class="icon- icon-room_service"></i>Your order</a></li>
-
-                        </ul>
-                        <div class="tab-content">
-                            <div id="home" class="tab-pane in active">
-                                <div class="menu-itam-holder">
-                                    <div>
-                                    <table class="table">
-                                        <tbody>
-                                        {% for item in cart_items %}
-                                        <tr>
-                                            <th><img src="{{ item.fooditem.image.url }}" width="40" alt="Food Image"></th>
-                                            <th><b>{{ item.fooditem }}</b> </th>
-                                            <th>{{item.quantity }}</th>
-                                            <th>${{ item.fooditem.price}}</th>
-                                        </tr>
-                                        {% endfor %}
-                                        </tbody>
-                                    </table>
-
-                                        <ul>
-                                            <li style="list-style-type: none" ;>Subtotal
-                                                <span class="price float-right"><span class="currency">$</span>
-														<span id="subtotal">{{subtotal}}</span>
-														</span>
-                                            </li>
-                                            {% for key,value in tax_dict.items %}
-                                            {% for i,j in value.items %}
-
-                                            <li style="list-style-type: none" ;>{{ key }} <small>({{ i }}%)</small>
-                                                <span class="price float-right"><span class="currency">$</span>
-														<span id="tax-{{ key }}">{{j}}</span>
-														</span>
-                                            </li>
-                                            {% endfor %}
-                                            {% endfor %}
-
-                                            <li style="list-style-type: none; font-weight: 600">TOTAL
-                                                <span class="price float-right"><span class="currency">$</span>
-														<span id="total">{{grand_total}}</span>
-														</span>
-                                            </li>
-                                            <!--                                            PayPal CHECKOUT BUTTON-->
-                                            <div id="paypal-button-container"></div>
-                                        </ul>
-                                    </div>
-
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-<!-- Main Section End -->
-
-
-<script>
+{% extends 'base.html' %}{% block content %}<main class="fo-page fo-order"><div class="fo-heading"><div><p class="fo-eyebrow">Checkout / Review</p><h1>Review your order</h1></div><a class="fo-link" href="{% url 'checkout' %}">Edit details</a></div>{% if order %}<div class="fo-order-grid"><section class="fo-panel"><h2>Delivery information</h2><p><strong>{{order.name}}</strong></p><p>{{order.address}} · {{order.city}} {{order.pin_code}}<br>{{order.state}}, {{order.country}}</p><p>{{order.email}} · {{order.phone}}</p><h2>Order items</h2>{% for item in cart_items %}<div class="fo-mini"><img src="{{item.fooditem.image.url}}" alt=""><span>{{item.fooditem.food_title}} × {{item.quantity}}</span><strong>${{item.fooditem.price|floatformat:2}} each</strong></div>{% endfor %}</section><aside class="fo-panel fo-summary"><h2>Total</h2><p class="fo-order-total">${{order.total|floatformat:2}}</p>{% if portfolio_demo %}<p>PayPal integration is present in the original application. Real transactions are disabled in this public demonstration.</p><a class="fo-primary" href="{% url 'marketplace' %}">Continue exploring</a>{% elif PAYPAL_CLIENT_ID %}<div id="paypal-button-container"></div>{% else %}<p>Payment service unavailable.</p>{% endif %}</aside></div>{% else %}<section class="fo-panel"><p>Review your delivery information before placing an order.</p><a href="{% url 'checkout' %}" class="fo-primary">Back to checkout</a></section>{% endif %}</main>{% if order and PAYPAL_CLIENT_ID and not portfolio_demo %}<script>
     function getCookie(name) {
         let cookieValue = null;
         if (document.cookie && document.cookie !== '') {
@@ -135,7 +20,7 @@
     var order_number = "{{ order.order_number }}"
     const csrftoken = getCookie('csrftoken');
     var order_complete = "{% url 'order_complete' %}"
-    console.log(csrftoken)
+
     // Отобразите кнопки PayPal в контейнере #paypal-button-container
     paypal.Buttons({
         createOrder: function (data, actions) {
@@ -188,7 +73,4 @@
         })
 
     }
-</script>
-
-
-{% endblock %}
+</script>{% endif %}{% endblock %}

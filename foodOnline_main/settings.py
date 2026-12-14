@@ -190,3 +190,5 @@ if os.environ.get("RENDER"):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+
+TEMPLATES[0]["OPTIONS"]["context_processors"].append("foodOnline_main.demo.demo_context")

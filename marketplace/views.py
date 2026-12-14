@@ -4,6 +4,8 @@ from datetime import date, datetime
 from django.contrib.auth.decorators import login_required
 from django.db.models import Prefetch, Q
 from django.http import HttpResponse,JsonResponse
+from django.views.decorators.http import require_POST
+from django.db import transaction
 from django.shortcuts import render, get_object_or_404, redirect
 
 from accounts.models import UserProfile
@@ -25,7 +27,7 @@ def marketplace(request):
     return render(request,'marketplace/listings.html',context)
 
 def vendor_detail(request,vendor_slug):
-    vendor = get_object_or_404(Vendor,vendor_slug=vendor_slug)
+    vendor = get_object_or_404(Vendor,vendor_slug=vendor_slug,is_approved=True,user__is_active=True)
 
     categories = Category.objects.filter(vendor=vendor).prefetch_related(
         Prefetch(
@@ -45,6 +47,10 @@ def vendor_detail(request,vendor_slug):
         cart_items = Cart.objects.filter(user=request.user)
     else:
         cart_items = None
+    quantities = {item.fooditem_id:item.quantity for item in cart_items} if cart_items is not None else {}
+    for category in categories:
+        for food in category.fooditems.all():
+            food.cart_quantity = quantities.get(food.pk,0)
     context = {
         'vendor': vendor,
         'categories': categories,
@@ -55,12 +61,14 @@ def vendor_detail(request,vendor_slug):
     }
     return render(request,'marketplace/vendor_detail.html',context)
 
+@require_POST
+@transaction.atomic
 def add_to_cart(request,food_id=None):
     if request.user.is_authenticated:
         if request.META.get('HTTP_X_REQUESTED_WITH') == 'XMLHttpRequest':
             # check if foo item exist
             try:
-                fooditem = FoodItem.objects.get(id=food_id)
+                fooditem = FoodItem.objects.get(id=food_id,is_available=True,vendor__is_approved=True,vendor__user__is_active=True)
                 # check if the user has already added that food to the cart
                 try:
                     checkCart = Cart.objects.get(user=request.user,fooditem=fooditem)
@@ -80,6 +88,8 @@ def add_to_cart(request,food_id=None):
         return JsonResponse({'status':'login_required','message':'Please login to continue'})
 
 
+@require_POST
+@transaction.atomic
 def decrease_cart(request,food_id=None):
     if request.user.is_authenticated:
         if request.META.get('HTTP_X_REQUESTED_WITH') == 'XMLHttpRequest':
@@ -117,6 +127,8 @@ def cart(request):
     }
     return render(request,'marketplace/cart.html',context)
 
+@require_POST
+@transaction.atomic
 def delete_cart(request,cart_id):
     if request.user.is_authenticated:
         if request.META.get('HTTP_X_REQUESTED_WITH') == 'XMLHttpRequest':

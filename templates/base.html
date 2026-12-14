@@ -62,7 +62,7 @@
     });
   </script>
 
-  <body class="food-market">
+  <body class="food-market"><form id="fo-csrf" hidden>{% csrf_token %}</form>
     <!--	LOAD NAVBAR HERE-->
     {% include 'includes/navbar.html' %}
 
@@ -72,5 +72,6 @@
     {% endblock %}
     <!--LOAD FOOTER HERE-->
     {% include 'includes/footer.html' %}
+    <script src="{% static 'js/portfolio-market.js' %}" defer></script>
   </body>
 </html>

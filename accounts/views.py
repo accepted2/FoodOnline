@@ -1,4 +1,5 @@
 import datetime
+from django.conf import settings
 
 import django.core.handlers.exception
 from django.contrib.auth.decorators import login_required, user_passes_test
@@ -62,6 +63,11 @@ def registerUser(request):
             user.role = User.CUSTOMER
             user.save()
 
+            if settings.FOODONLINE_SQLITE_DEMO:
+                user.is_active=True
+                user.save(update_fields=['is_active'])
+                messages.success(request,'Demo account created. Sign in to explore.')
+                return redirect('login')
             #Send verification Email
             mail_subject = 'Please activate Your Accounts'
             email_template = 'accounts/emails/account_verification_email.html'
@@ -105,6 +111,11 @@ def registerVendor(request):
             vendor.save()
 
 
+            if settings.FOODONLINE_SQLITE_DEMO:
+                user.is_active=True
+                user.save(update_fields=['is_active'])
+                messages.success(request,'Demo restaurant account created. Listing approval is still required.')
+                return redirect('login')
             # Send verification Email
             mail_subject = 'Please activate Your Accounts'
             email_template = 'accounts/emails/account_verification_email.html'

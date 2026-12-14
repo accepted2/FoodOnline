@@ -94,6 +94,10 @@ def place_order(request):
     return render(request,'orders/place_order.html')
 @login_required(login_url='login')
 def payments(request):
+    from django.conf import settings
+    from django.http import HttpResponseForbidden
+    if settings.FOODONLINE_SQLITE_DEMO:
+        return HttpResponseForbidden('Real payments are disabled in the demo.')
     # check if request is ajax or not
 
     if request.META.get('HTTP_X_REQUESTED_WITH') == 'XMLHttpRequest' and request.method == 'POST':
@@ -185,11 +189,12 @@ def payments(request):
         return JsonResponse(response)
     return HttpResponse('Payment view')
 
+@login_required(login_url='login')
 def order_complete(request):
     order_number = request.GET.get('order_no')
     transaction_id = request.GET.get('trans_id')
     try:
-        order = Order.objects.get(order_number=order_number, payment__transaction_id=transaction_id, is_ordered=True)
+        order = Order.objects.get(order_number=order_number, payment__transaction_id=transaction_id, is_ordered=True,user=request.user)
         ordered_food = OrderedFood.objects.filter(order=order)
         formatted_order_date = order.created_at.strftime('%B %d, %Y, %I:%M %p')
         subtotal = 0

@@ -105,3 +105,7 @@ def verify_demo():
         assert c.get("/search/", {"address":"Kyiv","lat":50.4501,"lng":30.5234,"radius":5}).status_code == 200
         assert c.get(reverse("vendor_detail", args=["demo-pizza"])).status_code == 200
         print("DEMO_HTTP_OK")
+
+
+def demo_context(request):
+    return {"portfolio_demo":settings.FOODONLINE_SQLITE_DEMO}
