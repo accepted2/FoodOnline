@@ -24,6 +24,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('',views.home,name='home'),
     path('health/', views.health, name='health'),
+    path('media/demo/<str:filename>', views.demo_image, name='demo_image'),
     path('',include('accounts.urls')),
     path('marketplace/',include('marketplace.urls')),
 

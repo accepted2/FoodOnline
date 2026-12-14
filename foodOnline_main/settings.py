@@ -99,7 +99,13 @@ WSGI_APPLICATION = "foodOnline_main.wsgi.application"
 # Use an explicit deployment database; never reuse committed credentials.
 import dj_database_url
 database_url = config("DATABASE_URL", default="")
-if database_url:
+FOODONLINE_SQLITE_DEMO = config("FOODONLINE_SQLITE_DEMO", default=False, cast=bool)
+if FOODONLINE_SQLITE_DEMO:
+    # Explicit, isolated portfolio mode; never connect to the legacy database.
+    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3",
+                             "NAME": BASE_DIR / "demo.sqlite3",
+                             "OPTIONS": {"timeout": 20}}}
+elif database_url:
     DATABASES = {"default": dj_database_url.parse(database_url, conn_max_age=60, ssl_require=not DEBUG)}
 elif DEBUG:
     DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "local.sqlite3"}}
@@ -175,6 +181,10 @@ DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="foodonline@example.in
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend" if EMAIL_HOST else "django.core.mail.backends.console.EmailBackend"
 GOOGLE_API_KEY = config("GOOGLE_API_KEY", default="")
 PAYPAL_CLIENT_ID = config("PAYPAL_CLIENT_ID", default="")
+if FOODONLINE_SQLITE_DEMO:
+    # Never send real mail or expose a live payment client in the public demo.
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+    PAYPAL_CLIENT_ID = ""
 SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin-allow-popups"
 if os.environ.get("RENDER"):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

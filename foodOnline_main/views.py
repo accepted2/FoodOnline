@@ -20,7 +20,9 @@ def home(request):
         vendors = nearby_vendors(vendors, location, 1000)
     else:
         vendors = vendors[:8]
-    return render(request, "home.html", {"vendors": vendors})
+    from django.conf import settings
+    from .demo import LOCATIONS
+    return render(request, "home.html", {"vendors": vendors, "demo_locations": LOCATIONS if settings.FOODONLINE_SQLITE_DEMO else ()})
 
 def health(request):
     from django.http import JsonResponse
@@ -28,6 +30,19 @@ def health(request):
     try:
         with connection.cursor() as cursor:
             cursor.execute("SELECT 1")
+        # A reachable database without the application schema is not healthy.
+        Vendor.objects.exists()
     except Exception:
         return JsonResponse({"status": "unavailable"}, status=503)
     return JsonResponse({"status": "ok"})
+
+def demo_image(request, filename):
+    from django.conf import settings
+    from django.http import FileResponse, Http404
+    from .demo import ASSETS
+    if not settings.FOODONLINE_SQLITE_DEMO or filename not in ASSETS:
+        raise Http404
+    path = settings.BASE_DIR / ASSETS[filename]
+    if not path.is_file():
+        raise Http404
+    return FileResponse(path.open("rb"), content_type="image/jpeg")
