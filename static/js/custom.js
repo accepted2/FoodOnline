@@ -1,12 +1,14 @@
 let autocomplete;
 
 function initAutoComplete() {
+    const addressField = document.getElementById('id_address');
+    if (!addressField || !window.google || !google.maps.places) return;
     autocomplete = new google.maps.places.Autocomplete(
-        document.getElementById('id_address'),
+        addressField,
         {
             types: ['geocode', 'establishment'],
             //default in this app is "IN" - add your country code
-            componentRestrictions: {'country': ['ua', 'ru', 'us']},
+            // No country restriction: the marketplace also supports international addresses.
         })
 // function to specify what should happen when the prediction is clicked
     autocomplete.addListener('place_changed', onPlaceChanged);
@@ -17,10 +19,11 @@ function onPlaceChanged() {
 
     // User did not select the prediction. Reset the input field or alert()
     if (!place.geometry) {
-        document.getElementById('id_address').placeholder = "Start typing...";
-    } else {
-        console.log('place name=>', place.name)
+        document.getElementById('id_address').placeholder = "Choose an address";
+        return;
     }
+    $('#id_latitude').val(place.geometry.location.lat());
+    $('#id_longitude').val(place.geometry.location.lng());
     // get the address components and assign them to the fields
     // console.log(place);
     var geocoder = new google.maps.Geocoder()
@@ -42,6 +45,8 @@ function onPlaceChanged() {
     });
     //loop throw the address components and assign other address data
     console.log(place.address_components);
+    if (!place.address_components) return;
+    $('#id_pin_code').val("");
     for (var i = 0; i < place.address_components.length; i++) {
         for (var j = 0; j < place.address_components[i].types.length; j++) {
             //get country
@@ -59,8 +64,6 @@ function onPlaceChanged() {
             //get the pin_code
             if (place.address_components[i].types[j] == "postal_code") {
                 $('#id_pin_code').val(place.address_components[i].long_name);
-            } else {
-                $('#id_pin_code').val("");
             }
         }
     }

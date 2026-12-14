@@ -1,194 +1,43 @@
-{% extends 'base.html'  %}
-{% load static %}
-
-
+{% extends 'base.html' %}
+{% load static l10n %}
 {% block content %}
-<!-- Main Section Start -->
-		<div class="main-section">
-			<!-- Home Pages Elements Strat -->
-			<!-- Main Search Start -->
-			<div class="page-section nopadding cs-nomargin main-search-bar" style="padding-top: 200px; padding-bottom: 150px; margin-bottom: 0px; background: url({% static 'extra-images/bg-image1.jpg' %}) no-repeat center / cover;">
-				<div class="container">
-					<div class="row">
-						<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 ">
-							<div class="element-title">
-								<h1 style="font-size: 40px; color: #505050; text-transform: uppercase; line-height: 50px; margin-bottom: 25px; text-align:center;">
-									We are in the business of food<br>our restaurants do</h1>
-								<p style="font-size: 18px; letter-spacing: 1px; color: #505050; text-align:center;">
-									Ridiculus sociosqu
-									cursus neque cursus curae ante scelerisque vehicula.</p>
-							</div>
-						</div>
-						<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 ">
-							<div class="main-search fancy bg-holder">
-								<form action="{% url 'search' %}" method="get">
-									<div class="row">
-										<div class="col-lg-4 col-md-4 col-sm-3 col-xs-12">
-											<div class="field-holder">
-												<input type="text" name='keyword' placeholder="Resturant name or food name">
-											</div>
-										</div>
-										<div class="col-lg-4 col-md-4 col-sm-5 col-xs-12">
-											<div class="field-holder">
-												<ul>
-													<li class="select-location">
-														<div class="foodbakery-locations-fields-group foodbakery-focus-out">
-															<span class="foodbakery-search-location-icon"><i class="icon-location"></i></span>
-
-															<input type="text"name="address" class="location-field-text filter" id='id_address' required placeholder="All Locations"{% if demo_locations %} list="demo-locations"{% endif %}>
-                                            {% if demo_locations %}
-                                            <datalist id="demo-locations">
-                                                {% for name, lat, lng in demo_locations %}<option value="{{ name }}" data-lat="{{ lat }}" data-lng="{{ lng }}"></option>{% endfor %}
-                                            </datalist>
-                                            {% endif %}
-															<input type="hidden" name="lat" value="" id="id_latitude">
-															<input type="hidden" name="lng" value="" id="id_longitude">
-														</div>
-
-													</li>
-												</ul>
-											</div>
-										</div>
-										<div class="col-lg-2 col-md-2 col-sm-2 col-xs-12"><select name="radius" id="radius" style="height:50px;" required>
-											<option value=""selected >Choose Radius</option>
-											<option value="5">5km</option>
-											<option value="10">10km</option>
-											<option value="15">15km</option>
-											<option value="25">25km</option>
-											<option value="50">50km</option>
-											<option value="75">75km</option>
-											<option value="100">100km</option>
-										</select>
-										</div>
-										<div class="col-lg-2 col-md-2 col-sm-2 col-xs-12">
-											<div class="field-holder">
-												<input type="submit" value="Search">
-											</div>
-										</div>
-									</div>
-								</form>
-							</div>
-						</div>
-
-					</div>
-				</div>
-			</div>
-			<!-- Main Search End -->
-
-			<!-- Top Restarurants Section Start -->
-			<div class="page-section nopadding cs-nomargin" style="margin-top: 0px;padding-top: 60px;padding-bottom: 0px;margin-bottom: 0px;background: #ffffff;">
-				<div class="container">
-					<div class="row">
-						<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-							<div class="element-title align-left">
-								<h2>Top Restaurants</h2>
-								<p>Explore restaurants, bars, and cafés by locality</p>
-							</div>
-						</div>
-						<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12" style="padding-right: 0 !important; padding-left: 0 !important;">
-							<div class="company-logo">
-								<ul>
-									{% for vendor in vendors %}
-									<li class="has-border">
-										<figure>
-											{% if vendor.user_profile.profile_picture %}
-											<a href="{% url 'vendor_detail' vendor.vendor_slug%}"><img src="{{vendor.user_profile.profile_picture.url }}" height="125" class="attachment-full size-full wp-post-image" alt=""></a>
-											{% else %}
-											<a href="{% url 'vendor_detail' vendor.vendor_slug%}"><img src="{% static 'images/default-profile.png'%}"  height="125px" class="attachment-full size-full wp-post-image" alt=""></a>
-											{% endif %}
-										</figure>
-									</li>
-{% endfor %}
-								</ul>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-			<!-- Top Restarurants Section End -->
-			<!-- Choose From Most Popular Listin Start -->
-			<div class="page-section nopadding cs-nomargin" style="margin-top: 0px;padding-top: 60px;padding-bottom: 50px;margin-bottom: 0px;background: #ffffff;">
-				<div class="container">
-					<div class="row">
-						<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-							<div class="element-title align-center">
-								<h2>Choose From Most Popular Restaurants</h2>
-								<p>Cum doctus civibus efficiantur in imperdiet deterruisset.</p>
-							</div>
-						</div>
-						<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-							<div class="listing fancy">
-								<ul class="row">
-									{% for vendor in vendors %}
-									<li class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
-										<div class="list-post featured">
-											<div class="img-holder">
-												<figure>
-													<a href="{% url 'vendor_detail' vendor.vendor_slug%}">
-														{% if vendor.user_profile.profile_picture %}
-														<img src="{{vendor.user_profile.profile_picture.url }}" class="img-thumb wp-post-image" alt="">
-														{% else %}
-														<img src="{% static 'images/default-profile.png'%}" class="img-thumb wp-post-image" alt="">
-														{% endif %}
-													</a>
-												</figure>
-												{% if  vendor.is_open %}
-												<span class="restaurant-status open">
-													<em class="bookmarkRibbon"></em>Open
-												</span>
-												{% else %}
-												<span class="restaurant-status close">
-													<em class="bookmarkRibbon"></em>Close
-												</span>
-												{% endif %}
-											</div>
-											<div class="text-holder">
-
-												<div class="post-title">
-													<h5>
-														<a href="{% url 'vendor_detail' vendor.vendor_slug%}">{{vendor}}</a>
-
-													</h5>
-												</div>
-												{%if vendor.user_profile.city and vendor.user_profile.state and vendor.user_profile.pin_code%}
-												<span>{{vendor.user_profile.city}}, {{vendor.user_profile.state}}, {{vendor.user_profile.pin_code}}</span>
-												{% endif %}
-												{% if vendor.kms %}
-												<br>
-												<span><small><b>{{vendor.kms}} km</b> away</small></span>
-												{% endif %}
-											</div>
-
-										</div>
-									</li>
-												{% endfor %}
-
-								</ul>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-			<!-- Choose From Most Popular Listing End -->
-
-			<!-- Home Pages Elements End  -->
-		</div>
-		<!-- Main Section End -->
-
-{% if demo_locations %}
+<main class="fo-page">
+ <section class="fo-hero">
+  <div class="fo-hero-copy">
+   <p class="fo-eyebrow">FoodOnline</p>
+   <h1>Find your next<br>favourite meal.</h1>
+   <p>Discover local kitchens, explore their menus and find restaurants within your chosen delivery radius.</p>
+   <a class="fo-link" href="{% url 'marketplace' %}">Explore all restaurants →</a>
+  </div>
+  <div class="fo-hero-photo" aria-hidden="true"><img src="{% static 'extra-images/bg-image1.jpg' %}" alt=""></div>
+  <form class="fo-search" action="{% url 'search' %}" method="get">
+   <label>What are you craving?<input name="keyword" placeholder="Pizza, burgers, chicken…" /></label>
+   <label>Delivery location<div class="fo-location"><input name="address" id="id_address" placeholder="Enter city or address" {% if demo_locations %}list="demo-locations"{% endif %}><button type="button" id="fo-locate" aria-label="Use my current location" title="Use my current location">⌖</button></div></label>
+   <input type="hidden" name="lat" id="id_latitude"><input type="hidden" name="lng" id="id_longitude">
+   <label>Distance<select name="radius" id="radius"><option value="5">5 km</option><option value="10" selected>10 km</option><option value="15">15 km</option><option value="25">25 km</option><option value="50">50 km</option><option value="75">75 km</option><option value="100">100 km</option></select></label>
+   <button class="fo-primary" type="submit">Find food</button>
+   {% if demo_locations %}<datalist id="demo-locations">{% for name, lat, lng in demo_locations %}<option value="{{ name }}" data-lat="{{ lat|unlocalize }}" data-lng="{{ lng|unlocalize }}"></option>{% endfor %}</datalist>{% endif %}
+  </form>
+ </section>
+ <section class="fo-section">
+  <div class="fo-heading"><div><p class="fo-eyebrow">Browse by cuisine</p><h2>What sounds good?</h2></div></div>
+  <div class="fo-cuisines">
+   {% for cuisine in cuisines %}<a href="{% url 'search' %}?keyword={{ cuisine.name|urlencode }}&amp;address="><span>{{ cuisine.icon }}</span>{{ cuisine.name }}</a>{% endfor %}
+  </div>
+ </section>
+ <section class="fo-section">
+  <div class="fo-heading"><div><p class="fo-eyebrow">Discover local kitchens</p><h2>Restaurants to explore</h2></div><a class="fo-link" href="{% url 'marketplace' %}">View all →</a></div>
+  <div class="fo-grid">{% for vendor in vendors %}{% include 'marketplace/modern_card.html' %}{% empty %}<p>No restaurants found nearby. <a href="{% url 'marketplace' %}">Browse the full catalogue</a>.</p>{% endfor %}</div>
+ </section>
+ <section class="fo-business"><div><h2>Bring your kitchen online.</h2><p>Manage your menu, opening hours and restaurant profile.</p></div><a class="fo-primary" href="{% url 'registerVendor' %}">Join as a restaurant</a></section>
+</main>
 <script>
-(function () {
-    const address = document.getElementById('id_address');
-    const lat = document.getElementById('id_latitude');
-    const lng = document.getElementById('id_longitude');
-    const choices = Array.from(document.querySelectorAll('#demo-locations option'));
-    function useDemoLocation() {
-        const match = choices.find(option => option.value.toLowerCase() === address.value.trim().toLowerCase());
-        if (match) { lat.value = match.dataset.lat; lng.value = match.dataset.lng; }
-    }
-    address.addEventListener('input', function () { lat.value = ''; lng.value = ''; useDemoLocation(); });
-    address.form.addEventListener('submit', useDemoLocation);
+(function(){
+ const address=document.getElementById('id_address'),lat=document.getElementById('id_latitude'),lng=document.getElementById('id_longitude'),locate=document.getElementById('fo-locate');
+ const options=Array.from(document.querySelectorAll('#demo-locations option'));
+ function applyDemo(){const match=options.find(o=>o.value.toLowerCase()===address.value.trim().toLowerCase());if(match){lat.value=match.dataset.lat;lng.value=match.dataset.lng;}}
+ address.addEventListener('input',()=>{lat.value='';lng.value='';applyDemo();});address.form.addEventListener('submit',applyDemo);
+ locate.addEventListener('click',()=>{if(!navigator.geolocation){address.placeholder='Location unavailable';return;}locate.disabled=true;navigator.geolocation.getCurrentPosition(p=>{lat.value=p.coords.latitude;lng.value=p.coords.longitude;address.value='Current location';locate.disabled=false;},()=>{locate.disabled=false;address.placeholder='Enter an address manually';},{timeout:10000});});
 })();
 </script>
-{% endif %}
 {% endblock %}

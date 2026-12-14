@@ -22,7 +22,7 @@ def home(request):
         vendors = vendors[:8]
     from django.conf import settings
     from .demo import LOCATIONS
-    return render(request, "home.html", {"vendors": vendors, "demo_locations": LOCATIONS if settings.FOODONLINE_SQLITE_DEMO else ()})
+    return render(request, "home.html", {"vendors": vendors, "demo_locations": LOCATIONS if settings.FOODONLINE_SQLITE_DEMO else (), "cuisines": [{"name": n, "icon": i} for n,i in (("Pizza","🍕"),("Burger","🍔"),("Chicken","🍗"),("Rice","🍚"),("Seafood","🍤"))]})
 
 def health(request):
     from django.http import JsonResponse

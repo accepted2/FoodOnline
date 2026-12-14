@@ -31,6 +31,7 @@
         color: #515151 !important;
       }
     </style>
+    <link rel="stylesheet" href="{% static 'css/portfolio-market.css' %}" />
   </head>
 
   <!-- Ваш HTML-контент здесь -->
@@ -40,18 +41,18 @@
   <script src="{% static 'js/modernizr.js' %}"></script>
   <script src="{% static 'js/bootstrap.js' %}"></script>
 
-  {% if '/' == request.path or 'profile' in request.path %}
+  {% if GOOGLE_API_KEY %}{% if '/' == request.path or 'profile' in request.path %}
   <script
     src="https://maps.googleapis.com/maps/api/js?key={{GOOGLE_API_KEY}}&libraries=places&callback=initAutoComplete"
     async
     defer></script>
-  {% endif %}
+  {% endif %}{% endif %}
 
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.32/dist/sweetalert2.all.min.js"></script>
   <script src="{% static 'js/custom.js' %}"></script>
 
   <!-- Include the PayPal JavaScript SDK -->
-  <script src="https://www.paypal.com/sdk/js?client-id={{ PAYPAL_CLIENT_ID }}&currency=USD"></script>
+  {% if PAYPAL_CLIENT_ID %}<script src="https://www.paypal.com/sdk/js?client-id={{ PAYPAL_CLIENT_ID }}&currency=USD"></script>{% endif %}
 
   <!-- Include Datatables plugin script -->
   <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
@@ -61,7 +62,7 @@
     });
   </script>
 
-  <body>
+  <body class="food-market">
     <!--	LOAD NAVBAR HERE-->
     {% include 'includes/navbar.html' %}
 

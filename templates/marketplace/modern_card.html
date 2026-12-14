@@ -1,0 +1,5 @@
+{% load static %}
+<article class="fo-card">
+ <a class="fo-card-image" href="{% url 'vendor_detail' vendor.vendor_slug %}">{% if vendor.user_profile.profile_picture %}<img src="{{ vendor.user_profile.profile_picture.url }}" alt="{{ vendor.vendor_name }}" loading="lazy">{% else %}<img src="{% static 'images/default-profile.png' %}" alt="" loading="lazy">{% endif %}<span class="fo-open">{% if vendor.is_open %}Open{% else %}Closed{% endif %}</span></a>
+ <div class="fo-card-body"><div class="fo-card-top"><h3><a href="{% url 'vendor_detail' vendor.vendor_slug %}">{{ vendor.vendor_name }}</a></h3>{% if vendor.kms != None %}<span class="fo-distance">{{ vendor.kms }} km</span>{% endif %}</div><p>{{ vendor.user_profile.address|default:vendor.user_profile.city }}</p><a class="fo-menu-link" href="{% url 'vendor_detail' vendor.vendor_slug %}">Explore menu <span aria-hidden="true">→</span></a></div>
+</article>

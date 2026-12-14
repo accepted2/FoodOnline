@@ -19,7 +19,11 @@ LOCATIONS = (
     ("Kyiv Obolon", 50.5060, 30.4980),
     ("Brovary", 50.5111, 30.7909),
     ("Kharkiv", 49.9935, 36.2304),
+    ("Lviv", 49.8397, 24.0297),
+    ("Odesa", 46.4825, 30.7233),
+    ("Dnipro", 48.4647, 35.0462),
 )
+
 RESTAURANTS = (
     ("demo-pizza", "Demo Pizza Kitchen", "Kyiv", 50.4501, 30.5234, "Pizza", "pizza.jpg",
      (("Margherita", "8.90", "pizza.jpg"), ("Chicken pizza", "11.50", "pizza.jpg"))),
@@ -29,6 +33,14 @@ RESTAURANTS = (
      (("Chicken rice bowl", "8.50", "rice.jpg"), ("Seafood bowl", "12.00", "seafood.jpg"))),
     ("demo-seafood", "Demo Seafood Cafe", "Kharkiv", 49.9935, 36.2304, "Seafood", "seafood.jpg",
      (("Seafood platter", "14.00", "seafood.jpg"), ("Chicken rice", "9.00", "rice.jpg"))),
+    ("demo-roast", "Demo Roast & Grain", "Kharkiv", 49.978, 36.252, "Grill", "chicken.jpg",
+     (("Roasted chicken", "12.00", "chicken.jpg"), ("Rice with herbs", "6.00", "rice.jpg"))),
+    ("demo-lviv", "Demo Lviv Pizzeria", "Lviv", 49.8397, 24.0297, "Pizza", "pizza.jpg",
+     (("Tomato pizza", "9.90", "pizza.jpg"), ("Chicken pizza", "11.00", "pizza.jpg"))),
+    ("demo-odesa", "Demo Harbour Kitchen", "Odesa", 46.4825, 30.7233, "Seafood", "seafood.jpg",
+     (("Grilled seafood", "15.00", "seafood.jpg"), ("Seafood rice", "12.00", "rice.jpg"))),
+    ("demo-dnipro", "Demo Dnipro Street Food", "Dnipro", 48.4647, 35.0462, "Burgers", "burger.jpg",
+     (("House burger", "8.00", "burger.jpg"), ("Chicken burger", "9.00", "burger.jpg"))),
 )
 
 @transaction.atomic
@@ -50,7 +62,7 @@ def seed_demo():
         profile, _ = UserProfile.objects.get_or_create(user=user)
         profile.city = city
         profile.country = "Ukraine"
-        profile.state = "Kharkiv" if city == "Kharkiv" else "Kyiv"
+        profile.state = "Kyiv" if city in ("Kyiv","Kyiv Obolon","Brovary") else city
         profile.address = city + " (demo location)"
         profile.latitude, profile.longitude = str(lat), str(lng)
         profile.profile_picture = "demo/" + photo
@@ -65,14 +77,31 @@ def seed_demo():
             slug=slug + "-menu",
             defaults={"vendor": vendor, "category_name": category_name},
         )
-        for index, (title, price, image) in enumerate(foods, 1):
+        # A second menu section for additional dishes.
+        extras, _ = Category.objects.get_or_create(
+            slug=slug + "-extras", defaults={"vendor": vendor, "category_name": "Also on the menu"})
+        additional = (("Seasoned chicken", "9.50", "chicken.jpg"), ("Rice bowl", "7.00", "rice.jpg"))
+        for index, (title, price, image) in enumerate(foods + additional, 1):
             FoodItem.objects.get_or_create(
                 vendor=vendor, slug=f"{slug}-{index}",
-                defaults={"category": category, "food_title": title,
+                defaults={"category": category if index <= len(foods) else extras, "food_title": title,
                           "description": "Sample menu item for the portfolio demo.",
                           "price": price, "image": "demo/" + image, "is_available": True},
             )
         for day in range(1, 8):
             OpeningHour.objects.get_or_create(vendor=vendor, day=day,
                                              from_hour="09:00 AM", to_hour="11:00 PM")
-    print("DEMO_SEED_OK restaurants=4 foods=8")
+    print("DEMO_SEED_OK restaurants=8 foods=32")
+
+def verify_demo():
+    from django.test import Client
+    from django.test.utils import override_settings
+    from django.urls import reverse
+    with override_settings(ALLOWED_HOSTS=["testserver"]):
+        c = Client()
+        assert Vendor.objects.filter(vendor_slug__startswith="demo-").count() == 8
+        assert FoodItem.objects.filter(vendor__vendor_slug__startswith="demo-").count() == 32
+        assert c.get("/").status_code == 200
+        assert c.get("/search/", {"address":"Kyiv","lat":50.4501,"lng":30.5234,"radius":5}).status_code == 200
+        assert c.get(reverse("vendor_detail", args=["demo-pizza"])).status_code == 200
+        print("DEMO_HTTP_OK")

@@ -143,13 +143,17 @@ def search(request):
     vendors = Vendor.objects.filter(is_approved=True, user__is_active=True).filter(
         Q(id__in=food_vendors) | Q(vendor_name__icontains=keyword)
     )
+    error = ""
     if location is not None and radius is not None:
         vendors = nearby_vendors(vendors, location, radius)
         count = len(vendors)
+    elif address.strip():
+        vendors, count = [], 0
+        error = "Choose a suggested address or use your current location to search by radius."
     else:
         count = vendors.count()
     return render(request, "marketplace/listings.html", {
-        "vendors": vendors, "vendor_count": count, "source_location": address,
+        "vendors": vendors, "vendor_count": count, "source_location": address, "search_error": error,
     })
 
 @login_required(login_url='login')
