@@ -104,7 +104,35 @@ def verify_demo():
         assert c.get("/").status_code == 200
         assert c.get("/search/", {"address":"Kyiv","lat":50.4501,"lng":30.5234,"radius":5}).status_code == 200
         assert c.get(reverse("vendor_detail", args=["demo-pizza"])).status_code == 200
-        print("DEMO_HTTP_OK")
+        assert c.get(reverse("login")).status_code==200
+        assert c.get(reverse("registerUser")).status_code==200
+        assert c.get(reverse("registerVendor")).status_code==200
+        from django.db import transaction
+        from orders.models import Order
+        from marketplace.models import Cart
+        import uuid
+        with transaction.atomic():
+            try:
+                username="smoke-"+uuid.uuid4().hex[:12]
+                user=User.objects.create_user(first_name="Demo",last_name="Test",username=username,email=username+"@example.invalid",password=None)
+                user.role=User.CUSTOMER;user.is_active=True;user.save(update_fields=["role","is_active"])
+                c.force_login(user)
+                food=FoodItem.objects.get(slug="demo-pizza-1")
+                response=c.post(reverse("add_to_cart",args=[food.pk]),HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+                assert response.json()["status"]=="Success"
+                assert c.get(reverse("cart")).status_code==200
+                assert c.get(reverse("checkout")).status_code==200
+                address={"first_name":"Demo","last_name":"Test","email":"smoke@example.invalid","phone":"0000000000","address":"Sample street","city":"Kyiv","state":"Kyiv","country":"Ukraine","pin_code":"01001","payment_method":"PayPal"}
+                assert c.post(reverse("place_order"),address).status_code==200
+                order=Order.objects.get(user=user)
+                result=c.post(reverse("demo_complete"),{"order_number":order.order_number},follow=True)
+                assert result.status_code==200 and b"Sample order complete" in result.content
+                assert not Cart.objects.filter(user=user).exists()
+                assert c.get(reverse("custDashboard")).status_code==200
+                print("FOODONLINE_ORDER_FLOW_OK",flush=True)
+            finally:
+                transaction.set_rollback(True)
+        print("DEMO_HTTP_OK",flush=True)
 
 
 def demo_context(request):

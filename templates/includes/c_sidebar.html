@@ -1,10 +1,1 @@
-<div class="user-account-nav user-account-sidebar">
-								<div class="user-nav-list">
-									<ul>
-										<li class="{% if  '/custDashboard/' == request.path or '/customer/' == request.path %}active{% endif %}"><a href="{% url 'customer' %}"><i class="icon-dashboard3"></i>Dashboard</a></li>
-										<li class="{% if '/my_orders/' in request.path  or 'order_detail' in request.path  %}active{% endif %}"><a href="{% url 'my_orders' %}"><i class="icon-add_shopping_cart"></i>My Orders</a></li>
-										<li class="{% if '/profile/' in request.path %}active {% endif %}"><a href="{% url 'cprofile' %}"><i class="icon-build"></i>Profile Settings</a></li>
-										<li><a class="logout-btn" href="{% url 'logout' %}"><i class="icon-log-out"></i>Signout</a></li>
-									</ul>
-								</div>
-							</div>
+<aside class="fo-account-sidebar"><nav aria-label="Account navigation"><a href="{% url 'customer' %}" >Overview</a><a href="{% url 'my_orders' %}" {% if 'my_orders' in request.path %}aria-current="page"{% endif %}>My orders</a><a href="{% url 'cprofile' %}" {% if 'profile' in request.path %}aria-current="page"{% endif %}>Profile settings</a><a href="{% url 'logout' %}">Sign out</a></nav></aside>

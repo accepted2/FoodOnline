@@ -214,3 +214,38 @@ def order_complete(request):
     except Exception as e:
         print(f"Error: {e}")
         return redirect('home')
+
+from django.views.decorators.http import require_POST
+from django.db import transaction
+from django.urls import reverse
+from urllib.parse import urlencode
+
+@login_required(login_url='login')
+@require_POST
+@transaction.atomic
+def demo_complete(request):
+    from django.conf import settings
+    from django.http import HttpResponseForbidden
+    from django.shortcuts import get_object_or_404
+    from django.contrib import messages
+    from decimal import Decimal
+    import uuid
+    if not settings.FOODONLINE_SQLITE_DEMO:
+        return HttpResponseForbidden("Simulation is only available in the isolated demo.")
+    order=get_object_or_404(Order.objects.select_for_update(),user=request.user,order_number=request.POST.get("order_number"),is_ordered=False)
+    items=list(Cart.objects.filter(user=request.user).select_related("fooditem__vendor"))
+    amounts=get_cart_amounts(request)
+    vendors={item.fooditem.vendor_id for item in items}
+    if not items or abs(Decimal(str(order.total))-Decimal(str(amounts["grand_total"])))>Decimal("0.005") or vendors!=set(order.vendors.values_list("id",flat=True)) or any(not item.fooditem.is_available or not item.fooditem.vendor.is_approved for item in items):
+        messages.error(request,"Your basket changed. Please review it again.")
+        return redirect("cart")
+    payment=Payment.objects.create(user=request.user,transaction_id="demo-"+uuid.uuid4().hex,payment_method="Demo (no charge)",amount="0.00",status="SIMULATED")
+    for item in items:
+        OrderedFood.objects.create(order=order,payment=payment,user=request.user,fooditem=item.fooditem,quantity=item.quantity,price=item.fooditem.price,amount=item.fooditem.price*item.quantity)
+    order.payment=payment
+    order.payment_method="Demo (no charge)"
+    order.is_ordered=True
+    order.status="Completed"
+    order.save(update_fields=["payment","payment_method","is_ordered","status","updated_at"])
+    Cart.objects.filter(pk__in=[i.pk for i in items]).delete()
+    return redirect(reverse("order_complete")+"?"+urlencode({"order_no":order.order_number,"trans_id":payment.transaction_id}))
