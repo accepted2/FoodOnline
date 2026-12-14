@@ -1,9 +1,7 @@
+from foodOnline_main.geo import coordinates, nearby_vendors, search_radius
 from datetime import date, datetime
 
 from django.contrib.auth.decorators import login_required
-from django.contrib.gis.db.models.functions import Distance
-from django.contrib.gis.geos import GEOSGeometry
-from django.contrib.gis.measure import D
 from django.db.models import Prefetch, Q
 from django.http import HttpResponse,JsonResponse
 from django.shortcuts import render, get_object_or_404, redirect
@@ -135,39 +133,24 @@ def delete_cart(request,cart_id):
 
 
 def search(request):
-    if not 'address' in request.GET:
-        return redirect('marketplace')
+    if "address" not in request.GET:
+        return redirect("marketplace")
+    address = request.GET.get("address", "")
+    keyword = request.GET.get("keyword", "").strip()
+    location = coordinates(request.GET.get("lat"), request.GET.get("lng"))
+    radius = search_radius(request.GET.get("radius"))
+    food_vendors = FoodItem.objects.filter(food_title__icontains=keyword, is_available=True).values_list("vendor", flat=True)
+    vendors = Vendor.objects.filter(is_approved=True, user__is_active=True).filter(
+        Q(id__in=food_vendors) | Q(vendor_name__icontains=keyword)
+    )
+    if location is not None and radius is not None:
+        vendors = nearby_vendors(vendors, location, radius)
+        count = len(vendors)
     else:
-        address = request.GET['address']
-        latitude = request.GET['lat']
-        longitude = request.GET['lng']
-        radius = request.GET['radius']
-        keyword = request.GET['keyword']
-
-        # get vendor ids that has the food item the user is looking for
-        fetch_vendors_by_fooditems = FoodItem.objects.filter(food_title__icontains=keyword,is_available=True).values_list('vendor',flat=True)
-        vendors = Vendor.objects.filter(Q(id__in=fetch_vendors_by_fooditems) | Q(vendor_name__icontains=keyword, is_approved=True,user__is_active=True))
-
-        if latitude and longitude and radius:
-            pnt = GEOSGeometry('POINT(%s %s)' % (longitude,latitude))
-
-            vendors = Vendor.objects.filter(Q(id__in=fetch_vendors_by_fooditems) | Q(vendor_name__icontains=keyword, is_approved=True,user__is_active=True),
-            user_profile__location__distance_lte=(pnt, D(km=radius))
-            ).annotate(distance=Distance('user_profile__location', pnt)).order_by('distance')
-
-            for v in vendors:
-                if v.distance.km < 1:
-                    v.kms = round(v.distance.km, 1)  # Set 'kms' for each vendor
-
-                else:
-                    v.kms = round(v.distance.km, 1)  # Set 'kms' for each vendor
-        vendor_count = vendors.count
-        context = {
-            'vendors': vendors,
-            'vendor_count':vendor_count,
-            'source_location': address,
-        }
-        return render(request,"marketplace/listings.html",context)
+        count = vendors.count()
+    return render(request, "marketplace/listings.html", {
+        "vendors": vendors, "vendor_count": count, "source_location": address,
+    })
 
 @login_required(login_url='login')
 def checkout(request):

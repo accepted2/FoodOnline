@@ -23,6 +23,7 @@ from marketplace import views as MarketplaceViews
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('',views.home,name='home'),
+    path('health/', views.health, name='health'),
     path('',include('accounts.urls')),
     path('marketplace/',include('marketplace.urls')),
 

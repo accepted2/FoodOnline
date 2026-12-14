@@ -22,12 +22,19 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = config("SECRET_KEY")
+SECRET_KEY = config("SECRET_KEY", default="local-development-only-not-for-production")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = config("DEBUG", cast=bool)
+DEBUG = config("DEBUG", default=not bool(os.environ.get("RENDER")), cast=bool)
+if not DEBUG and SECRET_KEY == "local-development-only-not-for-production":
+    raise RuntimeError("Set SECRET_KEY in the deployment environment.")
 
-ALLOWED_HOSTS = ["*"]
+ALLOWED_HOSTS = ["localhost", "127.0.0.1"] + [x.strip() for x in config("ALLOWED_HOSTS", default="").split(",") if x.strip()]
+if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
+    ALLOWED_HOSTS.append(os.environ["RENDER_EXTERNAL_HOSTNAME"])
+CSRF_TRUSTED_ORIGINS = [x.strip() for x in config("CSRF_TRUSTED_ORIGINS", default="").split(",") if x.strip()]
+if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
+    CSRF_TRUSTED_ORIGINS.append("https://" + os.environ["RENDER_EXTERNAL_HOSTNAME"])
 
 
 # Application definition
@@ -43,13 +50,13 @@ INSTALLED_APPS = [
     "vendor",
     "menu",
     "marketplace",
-    "django.contrib.gis",
     "customers",
     "orders",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -89,37 +96,15 @@ TEMPLATES = [
 WSGI_APPLICATION = "foodOnline_main.wsgi.application"
 
 
-# Database
-# https://docs.djangoproject.com/en/4.2/ref/settings/#databases
-
-# DATABASES = {
-#     "default": {
-#         "ENGINE": "django.contrib.gis.db.backends.postgis",
-#         "NAME": config("DB_NAME"),contrib.gis.db
-#         "USER": config("DB_USER"),
-#         "PASSWORD": config("DB_PASSWORD"),
-#         "HOST": config("DB_HOST"),
-#         "PORT": config("DB_PORT", default="5432"),
-#     }
-# }
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": "postgres",
-        "USER": "postgres.zalvahylalzfpmhvkuyo",
-        "PASSWORD": "Sqwert228Sqwert",
-        "HOST": "aws-0-eu-central-1.pooler.supabase.com",
-        "PORT": "6543",  # Порт PostgreSQL по умолчанию
-    }
-}
-
-
-# DATABASES = {
-#     "default": {
-#         "ENGINE": "django.db.backends.sqlite3",
-#         "NAME": BASE_DIR / "db.sqlite3",  # или укажите другой путь к файлу базы данных
-#     }
-# }
+# Use an explicit deployment database; never reuse committed credentials.
+import dj_database_url
+database_url = config("DATABASE_URL", default="")
+if database_url:
+    DATABASES = {"default": dj_database_url.parse(database_url, conn_max_age=60, ssl_require=not DEBUG)}
+elif DEBUG:
+    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "local.sqlite3"}}
+else:
+    raise RuntimeError("Set DATABASE_URL for the deployment database.")
 
 AUTH_USER_MODEL = "accounts.User"
 
@@ -158,7 +143,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/4.2/howto/static-files/
 
 # STATIC_URL = 'static/'
-# STATICFILES_DIRS = [ BASE_DIR / 'static',]
+# STATICFILES_DIRS = [p for p in (BASE_DIR / "static", BASE_DIR / "foodOnline_main" / "static") if p.is_dir()]
 STATIC_URL = "/static/"
 STATICFILES_DIRS = [
     BASE_DIR / "static",
@@ -180,45 +165,18 @@ from django.contrib.messages import constants as messages
 MESSAGE_TAGS = {
     messages.ERROR: "danger",
 }
-# email configuration
-EMAIL_HOST = config("EMAIL_HOST")
-EMAIL_PORT = config("EMAIL_PORT", cast=int)
-EMAIL_HOST_USER = config("EMAIL_HOST_USER")
-EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD")
+# External services are opt-in. The local site does not send actual email.
+EMAIL_HOST = config("EMAIL_HOST", default="")
+EMAIL_PORT = config("EMAIL_PORT", default=587, cast=int)
+EMAIL_HOST_USER = config("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="")
 EMAIL_USE_TLS = True
-DEFAULT_FROM_EMAIL = "FoodOnline MarketPlace<django.foodonline1234@gmail.com>"
-
-GOOGLE_API_KEY = config("GOOGLE_API_KEY")
-
-os.environ["PATH"] = (
-    os.path.join(
-        BASE_DIR,
-        "C:\\Users\\salek\\Foodonline\\FoodOnline\\env\\Lib\\site-packages\\osgeo",
-    )
-    + ";"
-    + os.environ["PATH"]
-)
-os.environ["PROJ_LIB"] = os.path.join(
-    BASE_DIR,
-    "C:\\Users\\Я\\PycharmProjects\\djangoProject\\venv\\Lib\\site-packages\\osgeo\\data\\proj",
-)
-
-GDAL_LIBRARY_PATH = os.path.join(
-    BASE_DIR,
-    "C:\\Users\\salek\\Foodonline\\FoodOnline\\env\\Lib\\site-packages\\osgeo\\gdal.dll",
-)
-PAYPAL_CLIENT_ID = config("PAYPAL_CLIENT_ID")
+DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="foodonline@example.invalid")
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend" if EMAIL_HOST else "django.core.mail.backends.console.EmailBackend"
+GOOGLE_API_KEY = config("GOOGLE_API_KEY", default="")
+PAYPAL_CLIENT_ID = config("PAYPAL_CLIENT_ID", default="")
 SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin-allow-popups"
-
-# C:\\Users\\Я\\PycharmProjects\\djangoProject\\venv\\Lib\\site-packages\\osgeo\\gdal304.dll
-# GEOS_LIBRARY_PATH = 'C:/Users/Я/PycharmProjects/djangoProject/venv/Lib/site-packages/osgeo/geos_c.dll'
-
-
-# Получаем текущее значение PATH
-# current_path = os.environ.get('PATH', '')
-#
-# # Путь к каталогу с библиотеками GDAL
-# gdal_path = 'C:\\Users\\Я\\PycharmProjects\\djangoProject\\venv\\Lib\\site-packages\\osgeo\\data\\gdal'
-#
-# # Объединяем пути с существующим значением PATH, разделяя их точкой с запятой
-# os.environ['PATH'] = gdal_path + ';' + current_path
+if os.environ.get("RENDER"):
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True

@@ -1,53 +1,33 @@
-# from django.contrib.gis.db.models.functions import Distance
-from django.contrib.gis.geos import GEOSGeometry
-from django.contrib.gis.measure import D
-from django.db.models import Q
-
-from django.http import HttpResponse
 from django.shortcuts import render
-
 from vendor.models import Vendor
-
+from .geo import coordinates, nearby_vendors
 
 def get_or_set_current_location(request):
-    if "lat" in request.session:
-        lat = request.session["lat"]
-        lng = request.session["lng"]
-        return lng, lat
-    elif "lat" in request.GET:
-        lat = request.GET.get("lat")
-        lng = request.GET.get("lng")
-        request.session["lat"] = lat
-        request.session["lng"] = lng
-        return lng, lat
-    else:
-        return None
-
+    if "lat" in request.GET or "lng" in request.GET:
+        location = coordinates(request.GET.get("lat"), request.GET.get("lng"))
+        if location is not None:
+            request.session["lat"], request.session["lng"] = location
+        else:
+            request.session.pop("lat", None)
+            request.session.pop("lng", None)
+        return location
+    return coordinates(request.session.get("lat"), request.session.get("lng"))
 
 def home(request):
-    if get_or_set_current_location(request) is not None:
-
-        pnt = GEOSGeometry("POINT(%s %s)" % (get_or_set_current_location(request)))
-
-        vendors = (
-            Vendor.objects.filter(
-                user_profile__location__distance_lte=(pnt, D(km=1000))
-            )
-            .annotate(distance=Distance("user_profile__location", pnt))
-            .order_by("distance")
-        )
-
-        for v in vendors:
-            if v.distance.km < 1:
-                v.kms = round(v.distance.km, 1)  # Set 'kms' for each vendor
-
-            else:
-                v.kms = round(v.distance.km, 1)  # Set 'kms' for each vendor
-
+    location = get_or_set_current_location(request)
+    vendors = Vendor.objects.filter(is_approved=True, user__is_active=True)
+    if location is not None:
+        vendors = nearby_vendors(vendors, location, 1000)
     else:
-        vendors = Vendor.objects.filter(is_approved=True, user__is_active=True)[:8]
+        vendors = vendors[:8]
+    return render(request, "home.html", {"vendors": vendors})
 
-    context = {
-        "vendors": vendors,
-    }
-    return render(request, "home.html", context)
+def health(request):
+    from django.http import JsonResponse
+    from django.db import connection
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+    except Exception:
+        return JsonResponse({"status": "unavailable"}, status=503)
+    return JsonResponse({"status": "ok"})
